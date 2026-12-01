@@ -2,6 +2,10 @@
 
 A static web app that helps people write good prompts for Google DeepMind's **Genie 4** interactive world model. You start from a use case, not from a blank box.
 
+<a href="https://www.buymeacoffee.com/ArabicAI" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 60px !important;width: 217px !important;" ></a>
+
+**Related playlist:** [Watch the YouTube playlist](https://www.youtube.com/playlist?list=PLvmpljk9TE2v4LbSrQxmnbOKkLa0Mw1oD)
+
 ## Flow
 **Pick a use case → pick a scenario (or ✏️ My own use case) → click a few options → ✨ Generate → 📋 Copy.**
 
