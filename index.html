@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Genie 4 Prompt Studio</title>
+  <link rel="stylesheet" href="css/styles.css?v=8" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">◆</div>
+      <div>
+        <h1>Genie 4 Prompt Studio</h1>
+        <p>Pick a use case, click a few options, get a Genie-ready prompt</p>
+      </div>
+    </div>
+    <nav class="top-actions">
+      <button class="ghost" id="btnGuide">📖 Guide</button>
+      <button class="ghost" id="btnHistory">🕘 History</button>
+      <button class="ghost" id="btnSettings"><span class="dot" id="keyDot"></span> AI settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- STEP 1 -->
+    <section class="step" id="step1">
+      <div class="step-head">
+        <span class="step-num">1</span>
+        <h2>What are you building?</h2>
+      </div>
+      <div class="cat-grid" id="catGrid"></div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step hidden" id="step2">
+      <div class="step-head">
+        <span class="step-num">2</span>
+        <h2>Pick a scenario <span class="muted" id="catLabel"></span></h2>
+      </div>
+      <div class="scn-grid" id="scnGrid"></div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step hidden" id="step3">
+      <div class="step-head">
+        <span class="step-num">3</span>
+        <h2 id="step3Title">Choose options &amp; generate</h2>
+      </div>
+
+      <div class="workspace">
+        <!-- LEFT: choices -->
+        <form class="builder" id="builder" autocomplete="off" onsubmit="return false">
+          <fieldset class="card">
+            <legend id="ideaLegend">💬 Anything to add? <small class="muted">(optional, any language)</small></legend>
+            <textarea id="f_idea" rows="3" placeholder="e.g. make it a night drive with the family in the back seat"></textarea>
+            <div class="label">Viewpoint</div>
+            <div class="seg" id="seg_perspective">
+              <button type="button" data-v="first">👁 First person <small>you are the character</small></button>
+              <button type="button" data-v="third">🧍 Third person <small>follow a character</small></button>
+            </div>
+          </fieldset>
+
+          <fieldset class="card quick hidden" id="quickCard">
+            <legend>🎛️ Options <small class="muted">— click to select, click again to remove</small></legend>
+            <div id="quickGroups"></div>
+          </fieldset>
+
+          <details class="card details" id="detailsCard">
+            <summary>⚙️ Fine-tune every detail <small class="muted">(optional)</small></summary>
+            <label>Visual style <input id="f_style" list="dl_style" placeholder="Photorealistic, painterly, claymation…" /></label>
+            <label class="only-first">Visible in first person <input id="f_fpAnchor" list="dl_anchor" placeholder="handlebars, hands, steering wheel…" /></label>
+            <label>Character <input id="f_character" placeholder="a hooded ranger in a green cloak" /></label>
+            <label>Environment <input id="f_environment" placeholder="a winding coastal mountain road" /></label>
+            <label>Surfaces &amp; terrain <input id="f_surfaces" placeholder="dark asphalt, gravel shoulders" /></label>
+            <label>Close up <input id="f_foreground" placeholder="my hands on a leather steering wheel" /></label>
+            <label>Just ahead <input id="f_midground" placeholder="the road curving around a cliff" /></label>
+            <label>In the distance <input id="f_background" placeholder="the ocean meeting the sky" /></label>
+            <div class="two">
+              <label>Light &amp; time <input id="f_timeWeather" list="dl_time" placeholder="Golden hour" /></label>
+              <label>Weather <input id="f_weather" placeholder="light rain" /></label>
+            </div>
+            <label>Mood <input id="f_mood" placeholder="calm, mysterious" /></label>
+            <label>Motion in the world <input id="f_motion" placeholder="palm trees sway" /></label>
+            <label>Character movement effect <input id="f_charMotion" placeholder="boots crunching in snow" /></label>
+            <label>Sounds <input id="f_sounds" placeholder="tires on asphalt, wind" /></label>
+            <div class="two">
+              <label>Voice tone <input id="f_voice" placeholder="warm, slow" /></label>
+              <label>Spoken line <input id="f_line" placeholder="Welcome!" /></label>
+            </div>
+            <label>Camera <input id="f_camera" list="dl_camera" placeholder="Handheld, glides forward…" /></label>
+            <div class="two">
+              <label>Exact sign text <input id="f_signText" placeholder="EXIT" /></label>
+              <label>Game HUD <input id="f_hud" placeholder="subtle route arrows" /></label>
+            </div>
+            <label class="switch"><input type="checkbox" id="f_music" /> <span>Allow music</span></label>
+            <label class="switch"><input type="checkbox" id="f_noText" /> <span>No readable text</span></label>
+            <div class="label">Live events (one change each)</div>
+            <div id="eventList" class="event-list"></div>
+            <div class="row">
+              <input id="newEvent" placeholder="Coastal fog rolls in" />
+              <button type="button" id="btnAddEvent">+ Add</button>
+            </div>
+          </details>
+        </form>
+
+        <!-- RIGHT: result -->
+        <aside class="output">
+          <div class="out-card">
+            <div class="summary" id="summary"></div>
+            <button class="primary big" id="btnGenerate">✨ Generate Genie prompt</button>
+            <div class="status" id="status"></div>
+
+            <div id="result" class="hidden">
+              <div class="res-head">
+                <h3 id="resTitle"></h3>
+                <span class="pill" id="resSource"></span>
+              </div>
+              <textarea id="outPrompt" class="prompt-box" spellcheck="false"></textarea>
+              <div class="res-actions">
+                <button class="primary" id="btnCopy">📋 Copy prompt</button>
+                <span class="muted small" id="wordCount"></span>
+              </div>
+
+              <div class="refine">
+                <input id="refineInput" placeholder="Change something: darker, add rain, more kids-friendly…" />
+                <button id="btnRefine">Refine</button>
+              </div>
+
+              <div class="launch">
+                <a href="https://labs.google/projectgenie" target="_blank" rel="noopener">Open Project Genie ↗</a>
+                <a href="https://aistudio.google.com/live?model=genie-4" target="_blank" rel="noopener">Open AI Studio ↗</a>
+                <a href="#" id="btnSystem">What does the AI receive?</a>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <datalist id="dl_style"></datalist>
+  <datalist id="dl_anchor"></datalist>
+  <datalist id="dl_camera"></datalist>
+  <datalist id="dl_time"></datalist>
+  <datalist id="dl_models"></datalist>
+
+  <!-- MODALS -->
+  <dialog id="dlgSettings">
+    <form method="dialog" class="modal">
+      <h3>AI settings (OpenRouter)</h3>
+      <p class="hint">Without a key, preset scenarios still work (prompt is assembled offline). A key gives better, AI-written prompts and is required for “My own use case”. The key stays in this browser. Get one at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>.</p>
+      <label>API key <input id="s_key" type="password" placeholder="sk-or-v1-…" /></label>
+      <label>Model <input id="s_model" list="dl_models" placeholder="google/gemini-2.5-flash" /></label>
+      <span class="hint" id="modelInfo"></span>
+      <div class="row end">
+        <button type="button" class="ghost" id="btnTestKey">Test</button>
+        <button value="cancel" class="ghost">Close</button>
+        <button value="save" class="primary" id="btnSaveSettings">Save</button>
+      </div>
+      <div class="status" id="settingsStatus"></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgSystem">
+    <form method="dialog" class="modal wide">
+      <h3>What the AI receives</h3>
+      <p class="hint">The system prompt is fixed: the Genie 4 prompt guide + rules for the chosen use case. Your options are sent as the message.</p>
+      <pre id="sysPromptView"></pre>
+      <div class="row end"><button value="close" class="primary">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgGuide">
+    <form method="dialog" class="modal wide">
+      <h3>Genie 4 prompt guide — cheatsheet</h3>
+      <ol id="guideRules" class="guide-list"></ol>
+      <h4>Known limitations</h4>
+      <ul id="guideLimits" class="guide-list"></ul>
+      <p class="hint">Source: <a href="https://deepmind.google/models/genie/prompt-guide/" target="_blank" rel="noopener">deepmind.google/models/genie/prompt-guide</a></p>
+      <div class="row end"><button value="close" class="primary">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgHistory">
+    <form method="dialog" class="modal wide">
+      <h3>History</h3>
+      <div id="historyList" class="history-list"></div>
+      <div class="row end">
+        <button type="button" class="ghost" id="btnClearHistory">Clear</button>
+        <button value="close" class="primary">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js?v=8"></script>
+  <script src="js/options.js?v=8"></script>
+  <script src="js/prompt-builder.js?v=8"></script>
+  <script src="js/openrouter.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
+</body>
+</html>

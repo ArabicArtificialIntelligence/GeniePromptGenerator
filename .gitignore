@@ -1,0 +1,6 @@
+# stray leftover from an image copy
+assets/.webp
+.claude/settings.local.json
+*.png~
+Thumbs.db
+.DS_Store
